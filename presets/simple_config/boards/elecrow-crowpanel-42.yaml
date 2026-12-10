@@ -1,0 +1,66 @@
+# Work in progress: not run on hardware. Pins from Elecrow's schematic and Arduino examples
+# (Elecrow-RD/CrowPanel-ESP32-4.2-E-paper-HMI-Display-with-400-300) and bb_epaper's
+# EPD_CROWPANEL42; TRMNL firmware's crowpanel42 row agrees on the wake button (GPIO2).
+# The panel rail (GPIO7) drives a 2N7002 gate: HIGH = on. No battery ADC is wired.
+# Units with a green circular sticker on the back carry a different panel controller (Elecrow's
+# arduino_A_green_circular_sticker_on_the_back examples); only the SSD1683 panel has a display.
+index: 46
+name: "Elecrow CrowPanel ESP32 4.2\" (WIP, untested; SSD1683 panel only)"
+target: "esp32"
+connector_pins: [1042]
+defaults:
+  display: "elecrow-crowpanel-42-ssd1683"
+  power: "usb"
+install:
+  type: "esp32"
+  board: "s3-n8r8"  # ESP32-S3-WROOM-1-N8R8
+  firmwareLetter: "O"
+  githubRepo: "https://github.com/OpenDisplay/Firmware_Unified"
+system_config:
+  ic_type: 2
+  communication_modes: 0x01
+  device_flags: 0x01  # pwr_pin present, active high
+  pwr_pin: 7
+manufacturer_data:
+  manufacturer_id: 0
+  board_type: 0
+  board_revision: 0x00
+display:
+  reset_pin: 47
+  busy_pin: 48
+  dc_pin: 46
+  cs_pin: 45
+  data_pin: 11
+  clk_pin: 12
+  transmission_modes: 25
+power_defaults:
+  battery_sense_pin: 0xff
+  battery_sense_enable_pin: 0xff
+  voltage_scaling_factor: 0x00
+led:
+  - instance_number: 0x00
+    led_type: 1
+    led_1_r: 41  # red power LED through 4.7k, active high
+    led_2_g: 0xff
+    led_3_b: 0xff
+    led_4: 0xff
+    led_flags: 0x00
+binary_inputs:
+  # MENU (home), EXIT, then the rotary switch's up, down and press. Each has a 4.7k pull-up to
+  # 3V3 and switches to GND.
+  - instance_number: 0x00
+    input_type: 1
+    display_as: 1
+    input_pin_1: 2
+    input_pin_2: 1
+    input_pin_3: 6
+    input_pin_4: 4
+    input_pin_5: 5
+    input_pin_6: 0xff
+    input_pin_7: 0xff
+    input_pin_8: 0xff
+    pins_used: 0x1f
+    invert: 0x1f
+    pullups: 0x00
+    pulldowns: 0x00
+    button_data_byte_index: 0

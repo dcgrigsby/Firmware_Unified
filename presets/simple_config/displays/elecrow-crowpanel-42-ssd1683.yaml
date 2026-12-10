@@ -1,0 +1,16 @@
+# The CrowPanel's built-in SSD1683 panel. Same drive data as ep42-400x300: bb_epaper drives it as
+# EP42Z_400x300, whose full and fast sequences are EP42B_400x300's (0x0002); only its partial
+# sequence differs (a soft reset first). Not run on hardware.
+index: 57
+name: "Elecrow CrowPanel 4.2\" SSD1683 (400×300)"
+connector_pins: [1042]
+panel_ic_type_2x: 2
+drive: "0x0002"
+display:
+  pixel_width: 400
+  pixel_height: 300
+  active_width_mm: 84
+  active_height_mm: 63
+  partial_update_support: 1
+  color_scheme: 0
+  full_update_mC: 0
