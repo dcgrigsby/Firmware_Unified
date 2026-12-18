@@ -480,6 +480,70 @@ class SplitFrame(unittest.TestCase):
                                          [["0", "2"], ["1", "2"]], out)
 
 
+class CrowPanelUC8276C(unittest.TestCase):
+    """0xF003 (CrowPanel 4.2in V1.2, UC8276C) drives the bus the way Elecrow's EPD.cpp does
+    (Elecrow-RD/CrowPanel-ESP32-4.2-E-paper-HMI-Display-with-400-300 b69f2a9): EPD_Init, the
+    frame, lut_GC or lut_DU into 0x20-0x24, then 17 A5 and a BUSY wait."""
+
+    INIT = [("00", "3f4d"), ("01", "03103f3f03"), ("06", "969629"), ("30", "09"),
+            ("61", "0190012c"), ("82", "05"), ("50", "97"), ("60", "22"), ("e3", "88")]
+    PAD = "00" * 35   # rows 2-6 of each 6 x 7 LUT register
+    GC = [("20", "01140a14000101" + PAD), ("21", "01540a94000101" + PAD),
+          ("22", "01540a94000101" + PAD), ("23", "01940a54000101" + PAD),
+          ("24", "01940a54000101" + PAD)]
+    DU = [("20", "01140000000100" + PAD), ("21", "01140000000100" + PAD),
+          ("22", "01940000000100" + PAD), ("23", "01540000000100" + PAD),
+          ("24", "01140000000100" + PAD)]
+    UPDATE = [("17", "a5"), "B"]
+
+    @classmethod
+    def setUpClass(cls):
+        if not HAVE_CC:
+            raise unittest.SkipTest("no C compiler")
+        cls.ent = yaml_entries()["0xF003"]
+        cls.blob = G.frame_all(P.yaml_panel_packets(cls.ent, {}, {"entries": []}))
+
+    @staticmethod
+    def bus(lines: list[str]) -> list:
+        """Replay output as (cmd, data hex) per command, plus "T", "B", "W <ms>", "I <part> <of>"."""
+        out: list = []
+        for ln in lines:
+            t = ln.split()
+            if t[0] == "C":
+                out.append((t[1], ""))
+            elif t[0] == "D":
+                out[-1] = (out[-1][0], out[-1][1] + t[1])
+            elif t[0] == "T":
+                out.append("T")
+            elif t[0] in ("B", "W", "I"):
+                out.append(" ".join(t[:3] if t[0] == "I" else t[:2]))
+        return out
+
+    def test_modes(self):
+        head = ["T", "B", "W 100", *self.INIT]
+        want = {
+            "full": [*head, ("13", ""), "I 0 1", *self.GC, *self.UPDATE],
+            "fast": [*head, ("50", "d7"), ("13", ""), "I 0 1", *self.GC, *self.UPDATE],
+            "partial": [*head, ("50", "d7"), ("10", ""), "I 0 2", ("13", ""), "I 1 2", *self.DU,
+                        *self.UPDATE],
+        }
+        self.assertEqual([m["name"] for m in self.ent["modes"]], list(want))
+        for cls in CLASSES:
+            for i, name in enumerate(want):
+                with self.subTest(cls=cls, mode=name):
+                    rc, lines = P.replay(self.blob, str(i), cls, [400, 300])
+                    self.assertEqual(rc, 0, lines[-3:])
+                    self.assertEqual(self.bus(lines), want[name])
+            rc, lines = P.replay(self.blob, "sleep", cls, [400, 300])
+            self.assertEqual((rc, self.bus(lines)), (0, [("07", "a5"), "W 50"]))
+
+    def test_busy_idles_low(self):
+        """Elecrow's EPD_ReadBusy waits for the pin to read 0."""
+        pan = next(b for _, pid, b in P.yaml_panel_packets(self.ent, {}, {"entries": []})
+                   if pid == P.PKT_PANEL)
+        self.assertEqual((pan[1] & 1, pan[2]), (1, 0))
+
+
 class Glass(unittest.TestCase):
     def test_byte_identical_with_website(self):
         ents = yaml_entries()

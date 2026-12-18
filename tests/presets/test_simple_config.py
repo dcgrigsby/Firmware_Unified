@@ -231,6 +231,27 @@ class TestGlassCoverage(unittest.TestCase):
         self.assertEqual(missing, {}, "on-glass panels without a display preset")
 
 
+class TestProvisionalPanels(unittest.TestCase):
+    """A provisional panels.yaml entry serves the classes its `classes` names (telink when
+    absent); its modes keep their fast/partial refresh."""
+
+    def test_classes(self):
+        ds = G.DriveSources()
+        self.assertEqual(set(ds.views("0xF002")[0]), {"telink"})
+        views = ds.views("0xF003")[0]
+        self.assertEqual(set(views), {"default"})
+        v = views["default"]
+        self.assertEqual((v["status"], v["verified"]), ("provisional", "untested"))
+        self.assertEqual([(m["name"], m["refresh"]) for m in v["modes"]],
+                         [("full", "full"), ("fast", "fast"), ("partial", "partial")])
+
+    def test_crowpanel_offers_both_revisions(self):
+        out = Fixture.load().out
+        board = next(b for b in out["boards"] if b["id"] == "elecrow-crowpanel-42")
+        self.assertIn("elecrow-crowpanel-42-ssd1683", board["displays_3x"])
+        self.assertIn("elecrow-crowpanel-42-uc8276c", board["displays_3x"])
+
+
 class TestProfile(unittest.TestCase):
     RENAME = {"legacy_tagtype": "legacy_tag_type",
               **{f"reserved_pin_{i}": f"aux_pin_{i - 2}" for i in range(3, 9)}}

@@ -1,0 +1,15 @@
+# The CrowPanel's built-in panel on hardware V1.2 (green circular sticker on the back): a UC8276C,
+# driven from the provisional panels.yaml entry 0xF003. V1.0 boards carry an SSD1683: use
+# elecrow-crowpanel-42-ssd1683. Not run on hardware.
+index: 58
+name: "Elecrow CrowPanel 4.2\" V1.2 UC8276C (400×300)"
+connector_pins: [1042]
+drive: "0xF003"
+display:
+  pixel_width: 400
+  pixel_height: 300
+  active_width_mm: 84
+  active_height_mm: 63
+  partial_update_support: 1
+  color_scheme: 0
+  full_update_mC: 0

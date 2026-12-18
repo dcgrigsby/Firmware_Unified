@@ -81,7 +81,7 @@ frame layout fields).
 | `panels/generated/drive_presets.json` panels (aliases followed) | `default`, `bg22` |
 | `panels/generated/drive_presets.json` native_controllers (IT8951, parallel) | `default`, ESP32 only |
 | `panels/generated/drive_presets_nrf52811.json` | `nrf52811` |
-| `panels/panels.yaml` entries with `status: provisional` | `telink` |
+| `panels/panels.yaml` entries with `status: provisional` | the entry's `classes`, else `telink` |
 | `{profile: <file>}`: a full config in `panels/profiles/` | `bg22` |
 
 **Power** (`power.yaml`): `<id>: {index, name, power_option: {PowerOption fields}}`.

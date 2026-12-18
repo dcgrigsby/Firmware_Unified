@@ -2,10 +2,11 @@
 # (Elecrow-RD/CrowPanel-ESP32-4.2-E-paper-HMI-Display-with-400-300) and bb_epaper's
 # EPD_CROWPANEL42; TRMNL firmware's crowpanel42 row agrees on the wake button (GPIO2).
 # The panel rail (GPIO7) drives a 2N7002 gate: HIGH = on. No battery ADC is wired.
-# Units with a green circular sticker on the back carry a different panel controller (Elecrow's
-# arduino_A_green_circular_sticker_on_the_back examples); only the SSD1683 panel has a display.
+# The panel controller depends on the hardware revision: V1.0 = SSD1683
+# (elecrow-crowpanel-42-ssd1683), V1.2 (green circular sticker on the back) = UC8276C
+# (elecrow-crowpanel-42-uc8276c). Pins are the same on both.
 index: 46
-name: "Elecrow CrowPanel ESP32 4.2\" (WIP, untested; SSD1683 panel only)"
+name: "Elecrow CrowPanel ESP32 4.2\" (WIP, untested)"
 target: "esp32"
 connector_pins: [1042]
 defaults:

@@ -138,7 +138,8 @@ class DriveSources:
         if key in self.nrf["panels"]:
             out["nrf52811"] = self._nrf_view(key, self.nrf["panels"][key])
         if key in self.yaml and self.yaml[key].get("status") == "provisional":
-            out["telink"] = self._yaml_view(key, self.yaml[key])
+            for cls in self.yaml[key].get("classes") or ["telink"]:
+                out[cls] = self._yaml_view(key, self.yaml[key], cls)
         if not out and not why:
             why["default"] = f"{key} is not in panels/ (drive_presets, nrf52811, panels.yaml)"
         return out, why
@@ -178,18 +179,19 @@ class DriveSources:
                 "packets": [{"id": x["id"], "number": x["number"], "body_hex": x["body_hex"]}
                             for x in e["packets"]]}
 
-    def _yaml_view(self, key: str, e: dict) -> dict:
+    def _yaml_view(self, key: str, e: dict, cls: str) -> dict:
         import pdlib as P
         waves = {w: (PANELS / "waves" / f"{w}.bin").read_bytes() for w in ("wave_colour", "wave_edit")}
         pal = json.loads((PANELS / "palettes" / "palette16_photo_ODBEEBA6.json").read_text())
         pk = P.yaml_panel_packets(e, waves, pal)
-        modes = [{"index": i, "name": m["name"], "refresh": "full", "passes": 1,
+        modes = [{"index": i, "name": m["name"],
+                  "refresh": m["name"] if m["name"] in ("fast", "partial") else "full", "passes": 1,
                   "verified": "untested"} for i, m in enumerate(e.get("modes") or [])]
         v = {"source": "panels/panels.yaml (provisional id)", "key": key,
              "panel_ic_type": int(str(e["id"]), 0), "name": e["name"], "status": "provisional",
              "verified": "untested", "modes": modes, "frame_layout": {}, "requires_escapes": [],
              "packets": [{"id": pid, "number": n, "body_hex": b.hex()} for n, pid, b in pk]}
-        return self._apply_reports(v, "telink")
+        return self._apply_reports(v, cls)
 
     def _profile(self, name: str) -> dict[str, dict]:
         path = PANELS / "profiles" / name

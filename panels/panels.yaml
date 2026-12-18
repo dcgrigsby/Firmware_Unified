@@ -953,6 +953,118 @@ panels:
         - "@delay 20"           # BUSY is not low yet the moment DRF ends; the legacy firmware waits 1 ms first
         - "@busy"
 
+  # Elecrow CrowPanel ESP32 4.2" hardware V1.2 (green circular sticker on the back): 400x300 B/W
+  # on a UC8276C. V1.0 boards carry an SSD1683 and use 0x0002. Sequences, LUT bytes, BUSY level
+  # and sleep from Elecrow-RD/CrowPanel-ESP32-4.2-E-paper-HMI-Display-with-400-300 at b69f2a9,
+  # example/arduino_A_green_circular_sticker_on_the_back/Examples/4.2_Example7_Global_Refresh/
+  # EPD.cpp (the Partial_Refresh example's copy is identical): EPD_Init, lut_GC / lut_DU (42 bytes
+  # per register), EPD_Update (17 A5: power on, refresh, power off), EPD_Sleep.
+  #  - full: the frame into DTM2 with the GC LUT and the border driven (CDI 97), as EPD_Clear
+  #    refreshes. DTM1 is not written: lut_GC's 0x21/0x22 and 0x23/0x24 rows are identical, so a
+  #    GC refresh reads only the new data.
+  #  - fast: EPD_Display_Fast: border floating (CDI D7), frame into DTM2, GC LUT.
+  #  - partial: EPD_Display_Part's DU LUT, whole panel. DU is differential, so the mode takes the
+  #    old plane into DTM1 and the new one into DTM2 (the frame every partial mode takes); Elecrow
+  #    writes DTM2 only.
+  # The firmware's reset pulse is its own (10 ms); Elecrow holds RES high 100 ms after it, hence
+  # the leading delay.
+  # BUSY idles LOW here because Elecrow's EPD_ReadBusy waits for the pin to read 0; UC81xx
+  # datasheets call the pin BUSY_N (LOW = busy). Not on glass: confirm the idle level first.
+  # `classes`: the simple-config drive classes this provisional entry serves (absent: telink).
+  - id: 0xF003
+    status: provisional
+    classes: [default]
+    name: EP42_400x300_UC8276C
+    controller: UC8276C
+    geometry: { width: 400, height: 300 }
+    colour:
+      scheme: MONO
+      plane_format: 1bpp
+    busy:
+      usable: true
+      idle_level: 0
+      timeout_ms: 30000
+    lut:
+      supported: false
+    sleep_sequence:
+      - "07 A5"               # deep sleep
+      - "@delay 50"
+    modes:
+      - name: full
+        init: full
+        passes: 1
+      - name: fast
+        init: fast
+        passes: 1
+      - name: partial
+        init: partial
+        passes: 1
+    init_sequences:
+      full:
+        - &uc8276c_reset_settle "@delay 100"
+        - &uc8276c_psr "00 3F 4D"     # PSR: LUT from registers
+        - &uc8276c_pwr "01 03 10 3F 3F 03"
+        - &uc8276c_btst "06 96 96 29"
+        - &uc8276c_pll "30 09"
+        - &uc8276c_tres "61 01 90 01 2C"    # TRES 400x300
+        - &uc8276c_vdcs "82 05"
+        - "50 97"               # CDI: border driven
+        - &uc8276c_tcon "60 22"
+        - &uc8276c_pws "E3 88"
+        - "13"                  # DTM2: new frame
+        - "@image"
+        - &lut_gc_20 "20 01 14 0A 14 00 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - &lut_gc_21 "21 01 54 0A 94 00 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - &lut_gc_22 "22 01 54 0A 94 00 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - &lut_gc_23 "23 01 94 0A 54 00 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - &lut_gc_24 "24 01 94 0A 54 00 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - &uc8276c_update "17 A5"     # power on, refresh, power off
+        - "@busy"
+      fast:
+        - *uc8276c_reset_settle
+        - *uc8276c_psr
+        - *uc8276c_pwr
+        - *uc8276c_btst
+        - *uc8276c_pll
+        - *uc8276c_tres
+        - *uc8276c_vdcs
+        - "50 97"
+        - *uc8276c_tcon
+        - *uc8276c_pws
+        - "50 D7"               # CDI: border floating
+        - "13"
+        - "@image"
+        - *lut_gc_20
+        - *lut_gc_21
+        - *lut_gc_22
+        - *lut_gc_23
+        - *lut_gc_24
+        - *uc8276c_update
+        - "@busy"
+      partial:
+        - *uc8276c_reset_settle
+        - *uc8276c_psr
+        - *uc8276c_pwr
+        - *uc8276c_btst
+        - *uc8276c_pll
+        - *uc8276c_tres
+        - *uc8276c_vdcs
+        - "50 97"
+        - *uc8276c_tcon
+        - *uc8276c_pws
+        - "50 D7"
+        - "10"                  # DTM1: old plane
+        - "@slice 0 2"
+        - "13"                  # DTM2: new plane
+        - "@slice 1 2"
+        - "20 01 14 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - "21 01 14 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - "22 01 94 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - "23 01 54 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - "24 01 14 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+        - *uc8276c_update
+        - "@busy"
+
 native_controllers:
 
   # Native modes (0xAE, no sequence, lut_slot[0] = waveform of the ED103TC2's waveform file).

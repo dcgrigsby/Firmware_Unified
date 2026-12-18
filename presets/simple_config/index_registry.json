@@ -104,7 +104,8 @@
     "ep293-128x296": 54,
     "ep579yr-792x272": 55,
     "solum-r23-01-bwy-168x384": 56,
-    "elecrow-crowpanel-42-ssd1683": 57
+    "elecrow-crowpanel-42-ssd1683": 57,
+    "elecrow-crowpanel-42-uc8276c": 58
   },
   "power": {
     "usb": 1,
