@@ -29,3 +29,13 @@ reports:
     reporter: Kahtaf
     source: https://github.com/OpenDisplay/Firmware_Unified/pull/125
     note: Black, white and yellow in the right places at 384x168 landscape; one tag.
+  - panel: "0xF003"
+    target_class: default
+    framed_sha256: 7116bf4a48ef13f83b2bf4e693c579d04990d0d0981686bc63902e1a1f8836cb
+    modes: [full, fast]
+    board: Elecrow CrowPanel ESP32 4.2in HW V1.2 (ESP32-S3-WROOM-1-N8R8, UC8276C panel)
+    firmware: 3.0.0 s3-n8r8 (feat/crowpanel-42-presets)
+    date: 2026-12-17
+    reporter: dcgrigsby
+    source: feat/crowpanel-42-presets in github.com/dcgrigsby/Firmware_Unified
+    note: Board 46 + display 58 written over BLE; py-opendisplay test card (F upright top-left) in full, then a second image in fast, both clean with no ghosting. Upload 1.2-2.1 s, refresh 1.2 s. Partial not tried.

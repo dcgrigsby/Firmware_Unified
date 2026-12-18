@@ -241,7 +241,7 @@ class TestProvisionalPanels(unittest.TestCase):
         views = ds.views("0xF003")[0]
         self.assertEqual(set(views), {"default"})
         v = views["default"]
-        self.assertEqual((v["status"], v["verified"]), ("provisional", "untested"))
+        self.assertEqual((v["status"], v["verified"]), ("provisional", "glass"))  # glass_reports.yaml
         self.assertEqual([(m["name"], m["refresh"]) for m in v["modes"]],
                          [("full", "full"), ("fast", "fast"), ("partial", "partial")])
 

@@ -968,8 +968,8 @@ panels:
   #    writes DTM2 only.
   # The firmware's reset pulse is its own (10 ms); Elecrow holds RES high 100 ms after it, hence
   # the leading delay.
-  # BUSY idles LOW here because Elecrow's EPD_ReadBusy waits for the pin to read 0; UC81xx
-  # datasheets call the pin BUSY_N (LOW = busy). Not on glass: confirm the idle level first.
+  # BUSY idles HIGH (UC81xx BUSY_N, LOW = busy). Elecrow's EPD_ReadBusy waits for the pin to read
+  # 0, which returns at once on this chip; an idle level of LOW hung the first upload on glass.
   # `classes`: the simple-config drive classes this provisional entry serves (absent: telink).
   - id: 0xF003
     status: provisional
@@ -982,7 +982,7 @@ panels:
       plane_format: 1bpp
     busy:
       usable: true
-      idle_level: 0
+      idle_level: 1
       timeout_ms: 30000
     lut:
       supported: false

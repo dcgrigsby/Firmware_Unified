@@ -537,11 +537,11 @@ class CrowPanelUC8276C(unittest.TestCase):
             rc, lines = P.replay(self.blob, "sleep", cls, [400, 300])
             self.assertEqual((rc, self.bus(lines)), (0, [("07", "a5"), "W 50"]))
 
-    def test_busy_idles_low(self):
-        """Elecrow's EPD_ReadBusy waits for the pin to read 0."""
+    def test_busy_idles_high(self):
+        """UC81xx BUSY_N idles HIGH; an idle level of LOW hung the first upload on glass."""
         pan = next(b for _, pid, b in P.yaml_panel_packets(self.ent, {}, {"entries": []})
                    if pid == P.PKT_PANEL)
-        self.assertEqual((pan[1] & 1, pan[2]), (1, 0))
+        self.assertEqual((pan[1] & 1, pan[2]), (1, 1))
 
 
 class Glass(unittest.TestCase):
