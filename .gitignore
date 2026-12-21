@@ -110,5 +110,3 @@ targets/efr32bg22-slc/opendisplay-bg22.ew[dpw]
 targets/efr32bg22-slc/opendisplay-bg22.ipcf
 targets/efr32bg22-slc/vscode.conf
 
-# Local factory firmware backups (device images; kept out of Git)
-factory-backup/
