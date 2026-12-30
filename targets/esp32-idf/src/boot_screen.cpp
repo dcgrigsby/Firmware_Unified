@@ -12,6 +12,7 @@
 #include "od_boot_screen.h"
 #include "od_xfer_app.h"
 #include "od_claim_app.h"
+#include "od_claim_mode.h"
 #include "od_sec2_trace.h"
 #include "od_watchdog_app.h"
 #include "touch_input.h"
@@ -136,6 +137,13 @@ static bool claim_app_draw(enum od_setup_screen kind, uint32_t code);
 
 extern "C" bool od_claim_app_draw(enum od_setup_screen kind, uint32_t code)
 {
+  /* Keep the retained frame through the power-cycle gesture when boot text is disabled.
+   * After a code was shown, redraw SETUP on reboot to replace the expired code. */
+  if (kind == OD_SETUP_SCREEN_SETUP && od_claim_mode_kind() == OD_CLAIM_KIND_GESTURE &&
+      od_claim_mode_renders_used() == 0u && globalConfig.display_count != 0u &&
+      (globalConfig.displays[0].transmission_modes & OD_TRANSMISSION_MODE_CLEAR_ON_BOOT) != 0u) {
+    return true;
+  }
   od_xfer_app_set_displayed_etag(0u);   /* a setup screen is no host frame */
   const bool ok = claim_app_draw(kind, code);
 
